@@ -332,9 +332,10 @@ async function runMaven4Build(extraArgs) {
     // exits quickly with "No plugin found for prefix" which we harmlessly ignore.
     if (mvnupOutput && mvnupOutput.includes('Modified')) {
       for (const fmt of [
-        { name: 'spotless', goal: 'spotless:apply' },
-        { name: 'sortpom',  goal: 'sortpom:sort'   },
-        { name: 'tidy',     goal: 'tidy:pom'        }
+        { name: 'spotless',   goal: 'spotless:apply'        },
+        { name: 'sortpom',    goal: 'sortpom:sort'          },
+        { name: 'tidy',       goal: 'tidy:pom'              },
+        { name: 'xml-format', goal: 'xml-format:xml-format' }
       ]) {
         try {
           console.log(`Trying ${fmt.name} to reformat POMs after mvnup...`);
@@ -361,7 +362,7 @@ async function runMaven4Build(extraArgs) {
     if (extraArgsStr) {
       console.log(`Using extra args: ${extraArgsStr}`);
     }
-    const maven4Cmd = `mvn -V -B -e clean package -DskipTests -Drat.skip=true -Dmaven.javadoc.skip=true -Dcheckstyle.skip=true -Denforcer.skip=true -Dspotless.check.skip=true -Dsort.skip=true -Dmaven.repo.local=\${HOME}/.m2/repository-m4${extraArgsStr} 2>&1`;
+    const maven4Cmd = `mvn -V -B -e clean package -DskipTests -Drat.skip=true -Dmaven.javadoc.skip=true -Dcheckstyle.skip=true -Denforcer.skip=true -Dspotless.check.skip=true -Dsort.skip=true -Dxml-format.skip=true -Dmaven.repo.local=\${HOME}/.m2/repository-m4${extraArgsStr} 2>&1`;
     let buildOutput;
     try {
       buildOutput = execSync(maven4Cmd, {
