@@ -16,6 +16,7 @@
   "mina": "8",
   "mina-asyncweb": "8",
   "mina-vysper": "8",
+  "myfaces": 21,
   "phoenix-omid": 8,
   "portals-pluto": 8,
   "rocketmq-ons": 8,
@@ -26,5 +27,6 @@
   "sirona": "8",
   "sling-maven-launchpad-plugin": "11",
   "sling-org-apache-sling-datasource": "11",
-  "sling-org-apache-sling-extensions-classloader-leak-detector": "11"
+  "sling-org-apache-sling-extensions-classloader-leak-detector": "11",
+  "tomee-release-tools": 8
 }
