@@ -298,9 +298,11 @@
   },
   {
     "id": "shade-plugin-parent-cycle",
-    "description": "maven-shade-plugin's dependency-reduced-pom.xml causes 'The parents form a cycle' error in Maven 4's stricter model builder",
+    "description": "maven-shade-plugin's dependency-reduced-pom.xml causes Maven 4 model validation errors: either 'The parents form a cycle' or '[FATAL] parent.relativePath points at X instead of declared parent Y'. Maven 3 was lenient about relativePath in generated POMs; Maven 4 is strict. Fix: use -Dmaven.maven3Personality=true or wait for maven-shade-plugin 3.7.0 which fixes the generated relativePath.",
     "errorPatterns": [
-      "The parents form a cycle"
+      "The parents form a cycle",
+      "parent.relativePath",
+      "points at"
     ],
     "projectPatterns": []
   },
@@ -519,7 +521,8 @@
     ],
     "projectPatterns": [
       "incubator-twill",
-      "phoenix-tephra"
+      "phoenix-tephra",
+      "incubator-samoa"
     ]
   },
   {
@@ -572,6 +575,82 @@
     ],
     "projectPatterns": [
       "phoenix-connectors"
+    ]
+  },
+  {
+    "id": "cassandra-xml-check-after-mvnup",
+    "description": "mvnup reformats POMs in a way that triggers au.com.acegi:xml-format-maven-plugin xml-check goal: 'Needs formatting'. mvnup's XML serializer does not preserve the project's XML formatting conventions.",
+    "errorPatterns": [
+      "xml-check",
+      "Needs formatting"
+    ],
+    "projectPatterns": [
+      "cassandra-java-driver"
+    ]
+  },
+  {
+    "id": "eclipse-p2-artifacts-unavailable",
+    "description": "Project declares a repository with <layout>p2</layout> for Eclipse OSGi bundles. Maven 4's new resolver does not support the p2 layout and fails to resolve org.eclipse.p2.* artifacts (ArtifactNotFoundException). Maven 3 tolerated p2 repository declarations. Projects: uima-uimaj.",
+    "errorPatterns": [
+      "org.eclipse.p2",
+      "ArtifactNotFoundException"
+    ],
+    "projectPatterns": [
+      "uima-uimaj"
+    ]
+  },
+  {
+    "id": "jar-plugin-342-modular-jar",
+    "description": "mvnup upgrades maven-jar-plugin from an old version (< 3.0) to 3.4.1. The new jar-plugin uses JarToolModularJarArchiver (JDK jar tool) for modular JARs. The JDK 17 jar tool rejects module-info.class compiled with JDK 18+ (major.minor 62.0+): InvalidModuleDescriptorException. Maven 3 with jar-plugin 2.x used a pure-Java archiver that skipped this validation. Projects: atlas.",
+    "errorPatterns": [
+      "Could not create modular JAR file",
+      "InvalidModuleDescriptorException"
+    ],
+    "projectPatterns": [
+      "atlas"
+    ]
+  },
+  {
+    "id": "maven-bundle-plugin-native-code-header",
+    "description": "mvnup upgrades maven-bundle-plugin to 5.1.1 (large jump from 2.x/3.x). bndlib 7.x (used in 5.x) is stricter about parsing OSGi Bundle-NativeCode headers. Empty or malformed headers silently accepted by bndlib 2.x now cause 'Can not parse name from bundle native code header' errors. Projects: servicemix4-bundles.",
+    "errorPatterns": [
+      "maven-bundle-plugin",
+      "Can not parse name from bundle native code header"
+    ],
+    "projectPatterns": [
+      "servicemix4-bundles"
+    ]
+  },
+  {
+    "id": "quarkus-plugin-platform-mismatch",
+    "description": "mvnup upgrades quarkus-maven-plugin to 3.26.0 for Maven 4 compatibility, but does not upgrade the Quarkus platform BOM. The plugin/platform version mismatch causes dependency resolution failures: artifacts managed by the old BOM version may not exist in that BOM (dependency.version missing). Projects: incubator-kie-optaplanner-quickstarts.",
+    "errorPatterns": [
+      "quarkus",
+      "dependencies.dependency.version"
+    ],
+    "projectPatterns": [
+      "incubator-kie-optaplanner-quickstarts"
+    ]
+  },
+  {
+    "id": "gmaven-plugin-maven4",
+    "description": "org.codehaus.gmaven:gmaven-plugin (all versions, last release 1.5 in 2012) calls PlexusContainer.lookup() via MavenSession, which throws UnsupportedOperationException in Maven 4. The plugin is dead/unmaintained; migration to org.codehaus.gmavenplus:gmavenplus-plugin is required (different groupId/artifactId). Projects: axis-axis1-java.",
+    "errorPatterns": [
+      "gmaven-plugin",
+      "PlexusContainer is not available"
+    ],
+    "projectPatterns": [
+      "axis-axis1-java"
+    ]
+  },
+  {
+    "id": "disabled-repo-strictly-enforced",
+    "description": "Project declares a repository with <releases><enabled>false</enabled></releases> (default) for a commercial/non-central artifact. Maven 3's resolver had a fallback that still checked disabled repos; Maven 4 strictly respects the enabled=false config and skips the repo entirely, causing 'present, but unavailable' for artifacts only available in that disabled repo (e.g. com.sleepycat:je from Oracle's repo). Projects: qpid-broker-j.",
+    "errorPatterns": [
+      "present, but unavailable"
+    ],
+    "projectPatterns": [
+      "qpid-broker-j"
     ]
   }
 ]
